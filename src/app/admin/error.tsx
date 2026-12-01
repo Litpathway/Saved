@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 export default function AdminError({
   reset,
 }: {
@@ -8,8 +8,8 @@ export default function AdminError({
   reset: () => void;
 }) {
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-admin-page">
+      <ReferenceHeader />
       <section className="login">
         <h1>We couldn’t load administration.</h1>
         <p>
@@ -25,6 +25,6 @@ export default function AdminError({
           </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }

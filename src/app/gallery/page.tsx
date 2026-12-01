@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -10,13 +10,13 @@ export const metadata = {
 export default async function GalleryPage() {
   const items = await db.galleryItem.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
   return (
-    <>
-      <Header />
-      <section className="page-intro content gallery-intro">
+    <div className="reference-home rh-subpage rh-gallery-page">
+      <ReferenceHeader />
+      <section className="rh-subhero"><div className="rh-wrap">
         <h1>Our work, in pictures.</h1>
         <p>Photos and videos shared by the Savelanded team.</p>
-      </section>
-      <section className="content gallery-section" aria-label="Photo and video gallery">
+      </div></section>
+      <section className="rh-section rh-pale gallery-section" aria-label="Photo and video gallery"><div className="rh-wrap">
         {items.length ? (
           <div className="gallery-grid">
             {items.map((item) => (
@@ -43,7 +43,7 @@ export default async function GalleryPage() {
             <p>Our team will share photos and videos here.</p>
           </div>
         )}
-      </section>
-    </>
+      </div></section>
+    </div>
   );
 }

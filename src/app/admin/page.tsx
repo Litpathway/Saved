@@ -4,7 +4,7 @@ import { AdminStatus } from "@/components/admin-status";
 import { redirect } from "next/navigation";
 import { administrator, passwordChangeRequired } from "@/lib/auth";
 import { AdminDashboard } from "@/components/admin-dashboard";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Administration",
@@ -14,10 +14,10 @@ export default async function Page() {
   const availability = await adminAvailability();
   if (availability.status !== "ready")
     return (
-      <>
-        <Header />
+      <div className="reference-home rh-subpage rh-admin-page">
+        <ReferenceHeader />
         <AdminStatus availability={availability} />
-      </>
+      </div>
     );
   let user;
   let requiresChange = false;
@@ -26,18 +26,18 @@ export default async function Page() {
     user = await administrator();
   } catch {
     return (
-      <>
-        <Header />
+      <div className="reference-home rh-subpage rh-admin-page">
+        <ReferenceHeader />
         <AdminStatus availability={{ status: "unavailable" }} />
-      </>
+      </div>
     );
   }
   if (requiresChange) redirect("/admin/change-password");
   if (!user) redirect("/admin/login");
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-admin-page">
+      <ReferenceHeader />
       <AdminDashboard role={user.role} localAccess={localAdminEnabled()} />
-    </>
+    </div>
   );
 }

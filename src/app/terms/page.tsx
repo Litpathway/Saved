@@ -1,9 +1,9 @@
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 export const metadata = { title: "Website terms" };
 export default function Page() {
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-information-page">
+      <ReferenceHeader />
       <section className="page-intro content">
         <h1>Website terms.</h1>
         <p>Clear expectations for using this platform.</p>
@@ -40,6 +40,6 @@ export default function Page() {
           shipping agreement.
         </p>
       </article>
-    </>
+    </div>
   );
 }

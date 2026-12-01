@@ -1,9 +1,9 @@
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 export const metadata = { title: "Privacy notice" };
 export default function Page() {
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-information-page">
+      <ReferenceHeader />
       <section className="page-intro content">
         <h1>Privacy notice.</h1>
         <p>How information submitted through this website is used.</p>
@@ -41,6 +41,6 @@ export default function Page() {
           possible, without including sensitive documents.
         </p>
       </article>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { sessionAdmin } from "@/lib/auth";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 import { FirstLoginPasswordForm } from "@/components/first-login-password-form";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +14,9 @@ export default async function Page() {
   if (!admin) redirect("/admin/login");
   if (admin.role !== "OWNER_PASSWORD_RESET") redirect("/admin");
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-admin-page">
+      <ReferenceHeader />
       <FirstLoginPasswordForm />
-    </>
+    </div>
   );
 }

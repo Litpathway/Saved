@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { localAdminEnabled } from "@/lib/local-development";
 import { adminAvailability } from "@/lib/admin-availability";
 import { AdminStatus } from "@/components/admin-status";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 import { AdminLogin } from "@/components/admin-login";
 export const metadata = {
   title: "Administrator sign in",
@@ -20,8 +20,8 @@ export default async function Page({
     params.next === "/edit-tracking" ? "/edit-tracking" : "/admin";
   const availability = await adminAvailability();
   return (
-    <>
-      <Header />
+    <div className="reference-home rh-subpage rh-admin-page">
+      <ReferenceHeader />
       {availability.status === "ready" ? (
         <AdminLogin
           destination={destination}
@@ -30,6 +30,6 @@ export default async function Page({
       ) : (
         <AdminStatus availability={availability} />
       )}
-    </>
+    </div>
   );
 }

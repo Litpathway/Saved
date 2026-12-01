@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { administrator, passwordChangeRequired } from "@/lib/auth";
-import { Header } from "@/components/header";
+import { ReferenceHeader } from "@/components/reference-header";
 import { GalleryManager } from "@/components/gallery-manager";
 
 export const dynamic = "force-dynamic";
@@ -9,5 +9,5 @@ export const metadata = { title: "Manage gallery", robots: { index: false, follo
 export default async function AdminGalleryPage() {
   if (await passwordChangeRequired()) redirect("/admin/change-password");
   if (!(await administrator())) redirect("/admin/login?next=/admin/gallery");
-  return <><Header /><GalleryManager /></>;
+  return <div className="reference-home rh-subpage rh-admin-page"><ReferenceHeader /><GalleryManager /></div>;
 }
