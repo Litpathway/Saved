@@ -1,30 +1,14 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { administrator } from "@/lib/auth";
-import { sameOrigin, error } from "@/lib/security";
+import { error, sameOrigin } from "@/lib/security";
+import { saveGalleryFile } from "@/lib/gallery-storage";
 
+export const runtime = "nodejs";
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return error("Forbidden", 403);
+  if (!(await administrator())) return error("Unauthorized", 401);
   try {
-    const body = (await request.json()) as HandleUploadBody;
-    const result = await handleUpload({
-      body,
-      request,
-      onBeforeGenerateToken: async (pathname) => {
-        if (!sameOrigin(request) || !(await administrator()))
-          throw new Error("Unauthorized upload");
-        if (!pathname.startsWith("gallery/"))
-          throw new Error("Invalid gallery path");
-        return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "video/mp4", "video/webm"],
-          maximumSizeInBytes: 100 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
-      },
-      onUploadCompleted: async () => {
-        // The authenticated browser registers metadata after the Blob upload.
-      },
-    });
-    return Response.json(result);
+    return Response.json(await saveGalleryFile(request), { status: 201 });
   } catch {
-    return error("Unable to authorize upload. Check your login and storage setup.", 400);
+    return error("Upload failed. Check the file type, size and storage availability.");
   }
 }

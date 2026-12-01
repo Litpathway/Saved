@@ -1,13 +1,13 @@
-import { del, head } from "@vercel/blob";
 import { z } from "zod";
 import { administrator } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { error, sameOrigin } from "@/lib/security";
+import { galleryMetadata, removeGalleryFile } from "@/lib/gallery-storage";
 
 const itemSchema = z.object({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(500),
-  url: z.url(),
+  url: z.string().max(100),
 });
 
 export async function GET() {
@@ -27,12 +27,8 @@ export async function POST(request: Request) {
   const parsed = itemSchema.safeParse(await request.json());
   if (!parsed.success) return error("Enter a title and valid upload.");
   try {
-    const blob = await head(parsed.data.url);
-    if (!blob.pathname.startsWith("gallery/") || !blob.url.includes(".public.blob.vercel-storage.com/"))
-      return error("This file is not in the public gallery store.");
-    const kind = blob.contentType.startsWith("image/") ? "image" : blob.contentType.startsWith("video/") ? "video" : null;
-    if (!kind || blob.size > 100 * 1024 * 1024) return error("Unsupported image or video.");
-    const item = await db.galleryItem.create({ data: { ...parsed.data, url: blob.url, kind } });
+    const file = await galleryMetadata(parsed.data.url);
+    const item = await db.galleryItem.create({ data: { ...parsed.data, kind: file.kind } });
     await db.auditLog.create({ data: { actor: user.email, action: "gallery:create", entityId: item.id } });
     return Response.json(item, { status: 201 });
   } catch {
@@ -49,7 +45,7 @@ export async function DELETE(request: Request) {
   try {
     const item = await db.galleryItem.findUnique({ where: { id: parsed.data.id } });
     if (!item) return error("Gallery item not found.", 404);
-    await del(item.url);
+    await removeGalleryFile(item.url);
     await db.galleryItem.delete({ where: { id: item.id } });
     await db.auditLog.create({ data: { actor: user.email, action: "gallery:delete", entityId: item.id } });
     return Response.json({ ok: true });

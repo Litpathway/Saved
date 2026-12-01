@@ -28,7 +28,7 @@ export function AdminStatus({ availability }: { availability: Unavailable }) {
         <div className="aside-note">
           <h2>For the site operator</h2>
           <p>
-            In Vercel → Project Settings → Environment Variables, configure:
+            In the hosting environment, configure:
           </p>
           <ul>
             {availability.missing.map((name) => (

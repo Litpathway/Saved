@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { upload } from "@vercel/blob/client";
 import { ArrowUpRight, Trash2 } from "lucide-react";
 
 type GalleryItem = {
@@ -38,11 +37,11 @@ export function GalleryManager() {
     }
     setBusy(true); setError(""); setNotice("");
     try {
-      const blob = await upload(`gallery/${file.name}`, file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/gallery/upload",
-        multipart: true,
+      const uploadResponse = await fetch("/api/admin/gallery/upload", {
+        method: "POST", headers: { "Content-Type": file.type }, body: file,
       });
+      const blob = await uploadResponse.json();
+      if (!uploadResponse.ok) throw new Error(blob.error || "Could not upload media.");
       const response = await fetch("/api/admin/gallery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

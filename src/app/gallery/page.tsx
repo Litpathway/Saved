@@ -25,7 +25,7 @@ export default async function GalleryPage() {
                   {item.kind === "video" ? (
                     <video controls preload="metadata" playsInline aria-label={item.title} src={item.url} />
                   ) : (
-                    // External Blob images retain their original dimensions and resolution.
+                    // Gallery images retain their original dimensions and resolution.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.url} alt={item.description || item.title} loading="lazy" />
                   )}
