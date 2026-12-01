@@ -24,7 +24,6 @@ export function Footer() {
           <h3>Company</h3>
           <Link href="/about">About Savelanded</Link>
           <Link href="/contact">Contact our team</Link>
-          <Link href="/admin">Administrator portal</Link>
         </div>
         <div>
           <h3>Contact our team</h3>
