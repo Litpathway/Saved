@@ -43,8 +43,8 @@ export const trackingSchema = z
   .trim()
   .toUpperCase()
   .regex(
-    /^(?:SL-[A-F0-9]{16}|(?:SL|GZ)\d{6,7})$/,
-    "Enter a Yiwu or Guangzhou code (SL or GZ plus 6–7 digits), or a tracking number supplied by our team.",
+    /^(?:SL-[A-F0-9]{16}|(?:SL|GZ)\d{6,7}|[A-Z]{4}\d{7})$/,
+    "Enter an SL or GZ manifest, a container number (four letters and seven digits), or a tracking number supplied by our team.",
   );
 export const defaultStatuses = [
   "Shipment Registered",

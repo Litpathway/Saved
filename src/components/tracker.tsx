@@ -102,7 +102,7 @@ export function Tracker() {
           </button>
         </div>
         <p id="tracking-help" className="form-note">
-          Yiwu codes start with SL; Guangzhou codes start with GZ. You can also use an older tracking number supplied by our team. No account required.
+          Enter your SL or GZ manifest, container number, or a tracking number supplied by our team. No account required.
         </p>
       </form>
       {error && (

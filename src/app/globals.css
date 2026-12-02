@@ -3463,3 +3463,12 @@ textarea::placeholder {
 .rh-information-page .legal { padding-bottom: 80px; }
 .rh-links a:first-child { color: inherit; }
 .rh-links a[aria-current="page"], .rh-links a:hover { color: #0065c8; }
+
+.tracking-import {
+  margin: 18px 0 24px;
+  padding: 16px;
+  border: 1px solid #d5d9d5;
+  border-radius: 12px;
+}
+.tracking-import h3 { margin: 0 0 8px; }
+.tracking-import .pill { margin-top: 12px; }

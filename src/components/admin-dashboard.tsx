@@ -103,6 +103,7 @@ export function AdminDashboard({
   localAccess?: boolean;
 }) {
   const editorForm = useRef<HTMLFormElement>(null);
+  const importFile = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState("Shipments");
   const [data, setData] = useState<Data | null>(preview ? previewData : null);
   const [error, setError] = useState("");
@@ -187,6 +188,21 @@ export function AdminDashboard({
     } finally {
       setBusy(false);
     }
+  }
+  async function importWorkbook() {
+    const file = importFile.current?.files?.[0];
+    if (!file) { setError("Choose an Excel workbook to import."); return; }
+    setBusy(true); setError(""); setNotice(""); setSavedTracking(null);
+    try {
+      const form = new FormData(); form.append("file", file);
+      const response = await fetch("/api/admin/import", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setNotice(`${result.count} tracking record${result.count === 1 ? "" : "s"} imported. Estimated arrival is 60 days after loading.`);
+      if (importFile.current) importFile.current.value = "";
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to import workbook."); }
+    finally { setBusy(false); }
   }
   return (
     <section className={`admin-shell ${trackingOnly ? "tracking-cms" : ""}`}>
@@ -418,8 +434,8 @@ export function AdminDashboard({
                   const form = e.currentTarget;
                   const values = Object.fromEntries(new FormData(form));
                   const manifest = String(values.trackingNumber ?? "").trim().toUpperCase();
-                  if (manifest && !/^(?:SL-[A-F0-9]{16}|(?:SL|GZ)\d{6,7})$/.test(manifest)) {
-                    setError("Enter a complete manifest number: SL or GZ followed by 6 or 7 digits.");
+                  if (manifest && !/^(?:SL-[A-F0-9]{16}|(?:SL|GZ)\d{6,7}|[A-Z]{4}\d{7})$/.test(manifest)) {
+                    setError("Enter an SL/GZ manifest or a container number (four letters and seven digits).");
                     form.elements.namedItem("trackingNumber") instanceof HTMLElement &&
                       (form.elements.namedItem("trackingNumber") as HTMLElement).focus();
                     return;
@@ -435,9 +451,18 @@ export function AdminDashboard({
                 }}
               >
                 <h2>{edit ? "Update tracking" : "Create a tracking record"}</h2>
+                {!edit && <div className="tracking-import">
+                  <h3>Import from Excel</h3>
+                  <p className="form-note">Upload an .xlsx file with headers Container Number, Origin, Destination, and Loading Date. Each row creates a sea shipment with automatic stages and an estimated arrival 60 days after loading. Use Excel dates or YYYY-MM-DD.</p>
+                  <label>Excel workbook
+                    <input ref={importFile} type="file" accept=".xlsx" disabled={busy || preview} />
+                  </label>
+                  <button type="button" className="pill" onClick={importWorkbook} disabled={busy || preview}>Import tracking records</button>
+                  {preview && <p className="form-note">Import is available when administrator access is enabled.</p>}
+                </div>}
                 {!edit && (
                   <p className="form-note">
-                    Enter a Yiwu or Guangzhou manifest number (SL or GZ plus 6 or 7 digits), or leave it blank to generate a tracking number.
+                    Enter an SL/GZ manifest or container number, or leave it blank to generate a tracking number.
                   </p>
                 )}
                 {edit && (
